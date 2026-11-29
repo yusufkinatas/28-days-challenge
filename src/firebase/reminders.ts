@@ -23,9 +23,10 @@ import app, { auth, db } from './config'
  *  - timeZone: IANA time zone of the last device that opened the app
  *  - lastActiveDate: local YYYY-MM-DD of the last time the app was opened
  *
- * The `dailyChallengeReminder` Cloud Function (see /functions) runs every
- * 15 minutes and sends a push at 20:00 local time to users who have
- * reminders enabled for an active challenge and haven't opened the app today.
+ * scripts/notifications/send.js runs every 15 minutes on GitHub Actions and
+ * sends a push from 20:00 local time to users who have reminders enabled for
+ * an active challenge and haven't opened the app today. It also notifies
+ * participants when someone new joins.
  */
 
 export interface NotificationSettings {

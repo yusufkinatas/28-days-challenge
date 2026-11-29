@@ -62,27 +62,25 @@ pnpm dev
 
 The application will be available at [http://localhost:5173](http://localhost:5173)
 
-## Notifications (Cloud Functions)
+## Notifications
 
-Push notifications are sent by Cloud Functions in `functions/` via Firebase Cloud Messaging:
+Push notifications are sent through Firebase Cloud Messaging by `scripts/notifications/send.js`. A GitHub Actions workflow (`.github/workflows/notifications.yml`) runs it every 15 minutes, so the free Spark plan is enough (no Cloud Functions). Each run:
 
-- `dailyChallengeReminder`: runs every 15 minutes and sends a reminder at 20:00 in each user's local time if they have notifications on for an active challenge and haven't opened the app that day.
-- `notifyNewParticipant`: when someone joins a challenge, notifies the other participants who have notifications on for it.
+- sends a reminder from 20:00 in each user's local time, if they have notifications on for an active challenge and haven't opened the app that day (at most once a day)
+- notifies participants who have notifications on when someone new joins the challenge
 
 Setup (one time):
 
-1. The Firebase project must be on the **Blaze** plan (required for Cloud Functions and Cloud Scheduler).
-2. Add the `notificationSettings` rule from `firestore.rules.example` to your Firestore security rules.
-3. Deploy the functions:
+1. Firebase Console → Project settings → Service accounts → **Generate new private key**.
+2. GitHub repo → Settings → Secrets and variables → Actions → add a secret named `FIREBASE_ADMIN_SERVICE_ACCOUNT` with the whole JSON file as its value.
+3. Add the `notificationSettings` rule from `firestore.rules.example` to your Firestore security rules.
+4. Optional: run the workflow once from the Actions tab (**Run workflow**) to check it works.
 
-```bash
-cd functions && npm install && cd ..
-firebase deploy --only functions
-```
+Notes:
 
-The GitHub workflows only deploy Hosting, so redeploy functions manually when `functions/` changes.
-
-On iOS/iPadOS (16.4+), push notifications only work after the app is added to the Home Screen and opened from there.
+- GitHub's scheduled runs can start a few minutes late, so reminders arrive shortly after 20:00.
+- GitHub pauses scheduled workflows in public repos after 60 days without repository activity. Re-enable it from the Actions tab if that happens.
+- On iOS/iPadOS (16.4+), push notifications only work after the app is added to the Home Screen and opened from there.
 
 ## Building for Production
 
