@@ -2,7 +2,10 @@ import { Check } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useChallengeContext } from './ChallengeContext'
 import { useToast } from '../../context/ToastContext'
-import { getRandomMotivationalMessage, playSuccessSound } from '../../utils/notifications'
+import {
+  getRandomMotivationalMessage,
+  playSuccessSound
+} from '../../utils/notifications'
 
 type CompletionCellProps = {
   dateStr: string
@@ -32,18 +35,18 @@ export function CompletionCell({
 
   const handleToggleCompletion = async () => {
     if (!currentUser || !isInteractive) return
-    
+
     // Get current completion status
     const currentlyCompleted = isCompleted(currentUser.uid)
-    
+
     // Toggle completion
     await toggleCompletionHandler(dateStr, itemId)
-    
+
     // Only show message and play sound when marking as completed (not when uncompleting)
     if (!currentlyCompleted) {
       // Play success sound
       playSuccessSound()
-      
+
       // Show motivational message
       const message = getRandomMotivationalMessage()
       addToast(message, 'success', 3000)
@@ -80,7 +83,7 @@ export function CompletionCell({
             key={participant.uid}
             className={`group relative flex size-5 items-center justify-center rounded border ${
               canToggle
-                ? 'cursor-pointer hover:bg-gray-100'
+                ? 'cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700'
                 : 'cursor-not-allowed'
             }`}
             style={{

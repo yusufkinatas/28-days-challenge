@@ -72,7 +72,7 @@ export function ChallengeTable() {
 
   return (
     <table className="w-full border-collapse">
-      <thead className="sticky top-0 z-10 bg-white">
+      <thead className="sticky top-0 z-10 bg-white dark:bg-gray-800">
         <tr>
           <th className="border p-3 text-left">Date</th>
           {challenge.challenges.map((item) => (
@@ -93,16 +93,16 @@ export function ChallengeTable() {
           return (
             <tr
               key={dateStr}
-              className={isTodayDate ? 'bg-blue-50' : ''}
+              className={isTodayDate ? 'bg-blue-50 dark:bg-blue-900/30' : ''}
               ref={isTodayDate ? todayRowRef : undefined}
             >
               <td
                 className={`border p-3 font-medium ${
                   isTodayDate
-                    ? 'text-blue-700'
+                    ? 'text-blue-700 dark:text-blue-300'
                     : isInteractive
                       ? ''
-                      : 'text-gray-400'
+                      : 'text-gray-400 dark:text-gray-500'
                 }`}
               >
                 {formatDate(date)}

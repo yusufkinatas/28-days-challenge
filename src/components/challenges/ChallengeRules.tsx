@@ -17,7 +17,9 @@ export function ChallengeRules() {
           <div>
             <div className="font-medium">{item.label}</div>
             {item.note && (
-              <div className="text-sm text-gray-600">{item.note}</div>
+              <div className="text-sm text-gray-600 dark:text-gray-300">
+                {item.note}
+              </div>
             )}
           </div>
         </div>

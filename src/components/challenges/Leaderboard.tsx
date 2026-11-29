@@ -34,7 +34,7 @@ export function Leaderboard() {
   return (
     <div className="overflow-hidden">
       <div className="mb-4">
-        <p className="text-gray-600">
+        <p className="text-gray-600 dark:text-gray-300">
           See how you and other participants are progressing in this challenge!
         </p>
       </div>
@@ -51,7 +51,7 @@ export function Leaderboard() {
             {leaderboardData.map((item, index) => (
               <tr key={item.user.uid} className="border-b">
                 <td className="py-3 pr-4 text-center">
-                  <span className="inline-flex size-6 items-center justify-center rounded-full bg-gray-100 text-sm font-medium">
+                  <span className="inline-flex size-6 items-center justify-center rounded-full bg-gray-100 text-sm font-medium dark:bg-gray-700">
                     {index + 1}
                   </span>
                 </td>

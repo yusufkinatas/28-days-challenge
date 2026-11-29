@@ -1,0 +1,6 @@
+// Add this block to your existing Firestore rules (Firebase Console →
+// Firestore → Rules). Each user can only read/write their own reminder
+// settings; the notification script uses the Admin SDK and bypasses rules.
+match /notificationSettings/{userId} {
+  allow read, write: if request.auth != null && request.auth.uid == userId;
+}

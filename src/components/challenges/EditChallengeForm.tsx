@@ -154,7 +154,7 @@ export function EditChallengeForm() {
 
   if (error) {
     return (
-      <div className="rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700">
+      <div className="rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300">
         {error}
       </div>
     )
@@ -176,14 +176,17 @@ export function EditChallengeForm() {
       </div>
 
       {showDeleteConfirm && (
-        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4">
+        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-900/20">
           <div className="mb-4 flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 text-red-600" size={24} />
+            <AlertTriangle
+              className="mt-0.5 text-red-600 dark:text-red-400"
+              size={24}
+            />
             <div>
-              <h3 className="text-lg font-semibold text-red-800">
+              <h3 className="text-lg font-semibold text-red-800 dark:text-red-200">
                 Confirm Deletion
               </h3>
-              <p className="mt-1 text-gray-700">
+              <p className="mt-1 text-gray-700 dark:text-gray-200">
                 Are you sure you want to delete this challenge? This action
                 cannot be undone, and all participant progress will be lost.
               </p>
@@ -193,7 +196,7 @@ export function EditChallengeForm() {
             <button
               type="button"
               onClick={() => setShowDeleteConfirm(false)}
-              className="rounded border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50"
+              className="rounded border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
               disabled={isDeleting}
             >
               Cancel
@@ -211,7 +214,7 @@ export function EditChallengeForm() {
       )}
 
       {error && (
-        <div className="mb-4 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700">
+        <div className="mb-4 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300">
           {error}
         </div>
       )}
@@ -238,7 +241,7 @@ export function EditChallengeForm() {
             <button
               type="button"
               onClick={addChallengeItem}
-              className="flex items-center gap-1 text-blue-600 hover:text-blue-800"
+              className="flex items-center gap-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
             >
               <PlusCircle size={18} />
               <span>Add Item</span>
@@ -314,7 +317,7 @@ export function EditChallengeForm() {
                 <button
                   type="button"
                   onClick={() => removeChallengeItem(item.id)}
-                  className="p-1 text-red-500 hover:text-red-700"
+                  className="p-1 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
                   aria-label="Remove item"
                 >
                   <Trash2 size={20} />
@@ -328,14 +331,14 @@ export function EditChallengeForm() {
           <button
             type="button"
             onClick={() => navigate(`/challenges/${challengeId}`)}
-            className="rounded border border-gray-300 px-4 py-2 hover:bg-gray-50"
+            className="rounded border border-gray-300 px-4 py-2 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:bg-blue-300"
+            className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:bg-blue-300 dark:disabled:bg-blue-900"
           >
             {isSaving ? 'Saving Changes...' : 'Save Changes'}
           </button>
