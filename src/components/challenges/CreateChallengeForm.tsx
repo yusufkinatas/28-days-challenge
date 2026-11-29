@@ -127,7 +127,7 @@ export function CreateChallengeForm() {
       <h2 className="mb-6 text-2xl font-bold">Create New Challenge</h2>
 
       {error && (
-        <div className="mb-4 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700">
+        <div className="mb-4 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300">
           {error}
         </div>
       )}
@@ -192,7 +192,7 @@ export function CreateChallengeForm() {
             <button
               type="button"
               onClick={addChallengeItem}
-              className="flex items-center gap-1 text-blue-600 hover:text-blue-800"
+              className="flex items-center gap-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
             >
               <PlusCircle size={18} />
               <span>Add Item</span>
@@ -268,7 +268,7 @@ export function CreateChallengeForm() {
                 <button
                   type="button"
                   onClick={() => removeChallengeItem(item.id)}
-                  className="p-1 text-red-500 hover:text-red-700"
+                  className="p-1 text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
                   aria-label="Remove item"
                 >
                   <Trash2 size={20} />
@@ -282,7 +282,7 @@ export function CreateChallengeForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full rounded-md bg-blue-600 px-4 py-3 text-white hover:bg-blue-700 disabled:bg-blue-300"
+            className="w-full rounded-md bg-blue-600 px-4 py-3 text-white hover:bg-blue-700 disabled:bg-blue-300 dark:disabled:bg-blue-900"
           >
             {isLoading ? 'Creating Challenge...' : 'Create Challenge'}
           </button>

@@ -89,7 +89,7 @@ export function UserProfileEditor() {
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+    <div className="mx-auto max-w-md rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
       <div className="mb-6 flex items-center">
         <h2 className="text-xl font-bold">My Profile</h2>
         <div
@@ -98,15 +98,17 @@ export function UserProfileEditor() {
         ></div>
       </div>
 
-      <p className="mb-6 text-sm text-gray-500">{currentUser?.email}</p>
+      <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
+        {currentUser?.email}
+      </p>
       {error && (
-        <div className="mb-4 rounded border border-red-400 bg-red-50 px-4 py-3 text-red-700">
+        <div className="mb-4 rounded border border-red-400 bg-red-50 px-4 py-3 text-red-700 dark:border-red-700 dark:bg-red-900/20 dark:text-red-300">
           {error}
         </div>
       )}
 
       {successMessage && (
-        <div className="mb-4 rounded border border-green-400 bg-green-50 px-4 py-3 text-green-700">
+        <div className="mb-4 rounded border border-green-400 bg-green-50 px-4 py-3 text-green-700 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300">
           {successMessage}
         </div>
       )}
@@ -130,7 +132,7 @@ export function UserProfileEditor() {
             className="w-full rounded-md border px-3 py-2"
             placeholder="How other participants will see you"
           />
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
             This name will be visible to other participants in your challenges
           </p>
         </div>
@@ -149,7 +151,7 @@ export function UserProfileEditor() {
                 type="button"
                 className={`size-10 rounded-full border-2 ${
                   selectedColor === color.value
-                    ? 'border-gray-900'
+                    ? 'border-gray-900 dark:border-gray-100'
                     : 'border-transparent'
                 }`}
                 style={{ backgroundColor: color.value }}
@@ -159,7 +161,7 @@ export function UserProfileEditor() {
               />
             ))}
           </div>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
             This color will identify your checkboxes in challenges
           </p>
         </div>
@@ -167,7 +169,7 @@ export function UserProfileEditor() {
         <button
           type="submit"
           disabled={saving}
-          className="flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:bg-blue-300"
+          className="flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:bg-blue-300 dark:disabled:bg-blue-900"
         >
           {saving ? 'Saving...' : 'Save Profile'}
           {!saving && <Save size={16} />}

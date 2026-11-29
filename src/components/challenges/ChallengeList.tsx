@@ -62,7 +62,7 @@ export function ChallengeList() {
 
   if (error) {
     return (
-      <div className="rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700">
+      <div className="rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300">
         {error}
       </div>
     )
@@ -82,8 +82,8 @@ export function ChallengeList() {
       </div>
 
       {challenges.length === 0 ? (
-        <div className="rounded-lg bg-gray-50 py-8 text-center">
-          <p className="mb-4 text-gray-600">
+        <div className="rounded-lg bg-gray-50 py-8 text-center dark:bg-gray-900">
+          <p className="mb-4 text-gray-600 dark:text-gray-300">
             You do not have any challenges yet.
           </p>
           <Link
@@ -100,11 +100,11 @@ export function ChallengeList() {
             <Link
               key={challenge.id}
               to={`/challenges/${challenge.id}`}
-              className="group relative block rounded-lg border bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+              className="group relative block rounded-lg border bg-white p-6 shadow-sm transition-shadow hover:shadow-md dark:bg-gray-800"
             >
               <h3 className="mb-2 text-xl font-bold">{challenge.title}</h3>
 
-              <div className="flex justify-between text-sm text-gray-500">
+              <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400">
                 <span>
                   {new Date(challenge.startDate).toLocaleDateString()} -{' '}
                   {new Date(challenge.endDate).toLocaleDateString()}

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Dialog } from '../ui/Dialog'
 import { ChallengeRules } from './ChallengeRules'
 import { Leaderboard } from './Leaderboard'
+import { ReminderToggle } from './ReminderToggle'
 
 export function ChallengeHeader() {
   const { challenge, participants, copied, copyInviteLinkHandler } =
@@ -13,6 +14,14 @@ export function ChallengeHeader() {
   const [rulesOpen, setRulesOpen] = useState(false)
   const [leaderboardOpen, setLeaderboardOpen] = useState(false)
 
+  // Reminders are only offered to participants of a challenge that hasn't ended
+  const ONE_DAY = 24 * 60 * 60 * 1000
+  const canUseReminders =
+    !!challenge?.id &&
+    !!currentUser &&
+    challenge.participants.includes(currentUser.uid) &&
+    Date.now() < challenge.endDate + ONE_DAY
+
   return (
     <div>
       <div className="mb-2 flex items-center gap-2">
@@ -20,7 +29,7 @@ export function ChallengeHeader() {
         {challenge?.createdBy === currentUser?.uid && (
           <button
             onClick={copyInviteLinkHandler}
-            className="flex items-center text-gray-500 hover:text-gray-700"
+            className="flex items-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
             title="Copy invite link"
           >
             {copied ? <CheckCircle size={20} /> : <Copy size={20} />}
@@ -28,18 +37,21 @@ export function ChallengeHeader() {
         )}
         <button
           onClick={() => setRulesOpen(true)}
-          className="text-gray-500 hover:text-gray-700"
+          className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
           title="View challenge rules"
         >
           <Info size={20} />
         </button>
         <button
           onClick={() => setLeaderboardOpen(true)}
-          className="text-gray-500 hover:text-gray-700"
+          className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
           title="View leaderboard"
         >
           <Award size={20} />
         </button>
+        {canUseReminders && challenge?.id && (
+          <ReminderToggle challengeId={challenge.id} />
+        )}
       </div>
 
       <div className="mb-4 flex flex-wrap gap-6">

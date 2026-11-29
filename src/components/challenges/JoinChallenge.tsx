@@ -57,16 +57,18 @@ export function JoinChallenge() {
 
   if (error) {
     return (
-      <div className="rounded-lg border border-red-400 bg-red-50 p-6">
-        <h2 className="mb-4 text-xl font-bold text-red-700">Error</h2>
-        <p className="text-gray-700">{error}</p>
+      <div className="rounded-lg border border-red-400 bg-red-50 p-6 dark:border-red-700 dark:bg-red-900/20">
+        <h2 className="mb-4 text-xl font-bold text-red-700 dark:text-red-300">
+          Error
+        </h2>
+        <p className="text-gray-700 dark:text-gray-200">{error}</p>
       </div>
     )
   }
 
   return (
     <div className="py-8 text-center">
-      <Clock className="mx-auto mb-4 size-12 animate-pulse text-blue-600" />
+      <Clock className="mx-auto mb-4 size-12 animate-pulse text-blue-600 dark:text-blue-400" />
       <p>Joining challenge...</p>
     </div>
   )

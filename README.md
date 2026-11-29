@@ -10,6 +10,9 @@ A web application for creating and tracking 28-day challenges. This tool helps u
 - **Challenge Sharing**: Invite others to join your challenges via invitation links
 - **User Profiles**: Customize your profile with a display name and personalized color
 - **Dashboard**: View all your active and completed challenges in one place
+- **Dark Mode**: Follows the system theme by default; toggle System / Light / Dark from the header
+- **Installable PWA**: Add to Home Screen on mobile or install on desktop (online-only, no offline cache)
+- **Push Notifications**: From a challenge page, tap the bell to get a 20:00 local-time reminder on days you haven't opened the app, and a notice when someone joins the challenge
 
 ## Tech Stack
 
@@ -58,6 +61,28 @@ pnpm dev
 ```
 
 The application will be available at [http://localhost:5173](http://localhost:5173)
+
+## Notifications (Cloud Functions)
+
+Push notifications are sent by Cloud Functions in `functions/` via Firebase Cloud Messaging:
+
+- `dailyChallengeReminder`: runs every 15 minutes and sends a reminder at 20:00 in each user's local time if they have notifications on for an active challenge and haven't opened the app that day.
+- `notifyNewParticipant`: when someone joins a challenge, notifies the other participants who have notifications on for it.
+
+Setup (one time):
+
+1. The Firebase project must be on the **Blaze** plan (required for Cloud Functions and Cloud Scheduler).
+2. Add the `notificationSettings` rule from `firestore.rules.example` to your Firestore security rules.
+3. Deploy the functions:
+
+```bash
+cd functions && npm install && cd ..
+firebase deploy --only functions
+```
+
+The GitHub workflows only deploy Hosting, so redeploy functions manually when `functions/` changes.
+
+On iOS/iPadOS (16.4+), push notifications only work after the app is added to the Home Screen and opened from there.
 
 ## Building for Production
 

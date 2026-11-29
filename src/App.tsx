@@ -18,6 +18,10 @@ import { AuthTabs } from './components/auth/AuthTabs'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { User, LogOut, Clock } from 'lucide-react'
 import { useEffect } from 'react'
+import { ThemeProvider } from './context/ThemeContext'
+import { ThemeToggle } from './components/ui/ThemeToggle'
+import { AppActivityTracker } from './components/AppActivityTracker'
+import { removeDeviceToken } from './firebase/reminders'
 
 // Layout with navigation
 function Layout({ children }: { children: React.ReactNode }) {
@@ -26,6 +30,9 @@ function Layout({ children }: { children: React.ReactNode }) {
 
   const handleLogout = async () => {
     try {
+      await removeDeviceToken().catch((err) =>
+        console.error('Failed to remove push token', err)
+      )
       await logout()
     } catch (error) {
       console.error('Failed to log out', error)
@@ -50,41 +57,47 @@ function Layout({ children }: { children: React.ReactNode }) {
   const pageTitle = getPageTitle()
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <header className="bg-white shadow dark:bg-gray-800">
         <div className="container mx-auto flex max-w-6xl items-center justify-between p-4">
           <Link to="/" className="text-xl font-bold">
             28 Day Challenge
           </Link>
 
-          {currentUser && (
-            <div className="flex items-center gap-4">
-              <Link
-                to="/profile"
-                className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
-              >
-                <User size={16} />
-                <span>My Profile</span>
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-2 text-sm text-red-600 hover:text-red-800"
-              >
-                <LogOut size={16} />
-              </button>
-            </div>
-          )}
+          <div className="flex items-center gap-4">
+            <ThemeToggle />
+            {currentUser && (
+              <>
+                <Link
+                  to="/profile"
+                  className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                >
+                  <User size={16} />
+                  <span>My Profile</span>
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 text-sm text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                >
+                  <LogOut size={16} />
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
       <main className="container mx-auto max-w-6xl p-4">
         {!isChallengeDetailsPage && currentUser && pageTitle && (
           <div className="mb-6 flex items-center">
-            <Link to="/" className="text-sm text-blue-600 hover:text-blue-800">
+            <Link
+              to="/"
+              className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+            >
               Home
             </Link>
-            <span className="mx-2 text-gray-400">/</span>
-            <span className="text-sm font-medium text-gray-700">
+            <span className="mx-2 text-gray-400 dark:text-gray-500">/</span>
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
               {pageTitle}
             </span>
           </div>
@@ -147,7 +160,7 @@ function PublicJoinChallenge() {
 
   return (
     <div className="py-8 text-center">
-      <Clock className="mx-auto mb-4 size-12 animate-pulse text-blue-600" />
+      <Clock className="mx-auto mb-4 size-12 animate-pulse text-blue-600 dark:text-blue-400" />
       <p>Processing your invitation...</p>
     </div>
   )
@@ -155,90 +168,96 @@ function PublicJoinChallenge() {
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <Routes>
-          <Route
-            path="/login"
-            element={
-              <Layout>
-                <AuthTabs />
-              </Layout>
-            }
-          />
-
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppActivityTracker />
+        <Router>
+          <Routes>
+            <Route
+              path="/login"
+              element={
                 <Layout>
-                  <ChallengeList />
+                  <AuthTabs />
                 </Layout>
-              </ProtectedRoute>
-            }
-          />
+              }
+            />
 
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <UserProfileEditor />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <ChallengeList />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/challenges/new"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <CreateChallengeForm />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <UserProfileEditor />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/challenges/:challengeId"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <ChallengeTracker />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/challenges/new"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <CreateChallengeForm />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/challenges/:challengeId/edit"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <EditChallengeForm />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/challenges/:challengeId"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <ChallengeTracker />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
 
-          <Route path="/join/:challengeId" element={<PublicJoinChallenge />} />
+            <Route
+              path="/challenges/:challengeId/edit"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <EditChallengeForm />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/protected-join/:challengeId"
-            element={
-              <ProtectedRoute>
-                <Layout>
-                  <JoinChallenge />
-                </Layout>
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/join/:challengeId"
+              element={<PublicJoinChallenge />}
+            />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Router>
-    </AuthProvider>
+            <Route
+              path="/protected-join/:challengeId"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <JoinChallenge />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Router>
+      </AuthProvider>
+    </ThemeProvider>
   )
 }
 

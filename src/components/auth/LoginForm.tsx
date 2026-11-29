@@ -76,7 +76,7 @@ export function LoginForm() {
       <h2 className="mb-6 text-2xl font-bold">Log In</h2>
 
       {error && (
-        <div className="mb-4 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700">
+        <div className="mb-4 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300">
           {error}
         </div>
       )}
@@ -86,7 +86,7 @@ export function LoginForm() {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={isGoogleLoading}
-          className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 disabled:bg-gray-100 disabled:text-gray-400"
+          className="flex w-full items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -116,9 +116,11 @@ export function LoginForm() {
         </button>
 
         <div className="relative my-4 flex items-center">
-          <div className="grow border-t border-gray-300"></div>
-          <span className="mx-4 shrink text-gray-600">or</span>
-          <div className="grow border-t border-gray-300"></div>
+          <div className="grow border-t border-gray-300 dark:border-gray-600"></div>
+          <span className="mx-4 shrink text-gray-600 dark:text-gray-300">
+            or
+          </span>
+          <div className="grow border-t border-gray-300 dark:border-gray-600"></div>
         </div>
 
         <div>
@@ -152,7 +154,7 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:bg-blue-300"
+          className="w-full rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:bg-blue-300 dark:disabled:bg-blue-900"
         >
           {isLoading ? 'Logging in...' : 'Log In'}
         </button>
