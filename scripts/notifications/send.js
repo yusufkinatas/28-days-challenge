@@ -11,9 +11,9 @@
  *  2. New participant: notifies participants (with notifications on for the
  *     challenge) when someone new has joined since the last run.
  *
- * Credentials: FIREBASE_ADMIN_SERVICE_ACCOUNT env var holding the service
- * account JSON (Firebase Console → Project settings → Service accounts →
- * Generate new private key).
+ * Credentials: FIREBASE_ADMIN_SERVICE_ACCOUNT env var holding a service
+ * account JSON with the Cloud Datastore User and Firebase Cloud Messaging
+ * Admin roles (the workflow passes the Hosting deploy secret).
  */
 const { initializeApp, cert } = require('firebase-admin/app')
 const { getFirestore, FieldValue } = require('firebase-admin/firestore')
