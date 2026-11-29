@@ -69,12 +69,7 @@ Push notifications are sent through Firebase Cloud Messaging by `scripts/notific
 - sends a reminder from 20:00 in each user's local time, if they have notifications on for an active challenge and haven't opened the app that day (at most once a day)
 - notifies participants who have notifications on when someone new joins the challenge
 
-Setup (one time):
-
-1. Firebase Console → Project settings → Service accounts → **Generate new private key**.
-2. GitHub repo → Settings → Secrets and variables → Actions → add a secret named `FIREBASE_ADMIN_SERVICE_ACCOUNT` with the whole JSON file as its value.
-3. Add the `notificationSettings` rule from `firestore.rules.example` to your Firestore security rules.
-4. Optional: run the workflow once from the Actions tab (**Run workflow**) to check it works.
+Setup: the workflow reuses the `FIREBASE_SERVICE_ACCOUNT_DAYS_CHALLENGE_96F21` secret (the same service account the Hosting deploy uses). That service account needs the **Cloud Datastore User** and **Firebase Cloud Messaging Admin** roles in Google Cloud IAM; both are already granted for this project. You can run the workflow by hand from the Actions tab (**Run workflow**).
 
 Notes:
 
