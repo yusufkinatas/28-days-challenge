@@ -70,56 +70,66 @@ export function ChallengeTable() {
     return `${day}.${month}`
   }
 
+  // The table gets its own scroll area so a challenge with many columns
+  // scrolls inside it instead of widening the whole page (which left the app
+  // header cut off). On tall enough viewports the area also scrolls
+  // vertically, which keeps the sticky table header working.
   return (
-    <table className="w-full border-collapse">
-      <thead className="sticky top-0 z-10 bg-white dark:bg-gray-800">
-        <tr>
-          <th className="border p-3 text-left">Date</th>
-          {challenge.challenges.map((item) => (
-            <th key={item.id} className="border p-3 text-center">
-              <span className="text-xl" role="img" aria-label="challenge icon">
-                {item.icon}
-              </span>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {challengeDates.map((date) => {
-          const dateStr = date.toISOString().split('T')[0]
-          const isInteractive = isInteractiveDate(date)
-          const isTodayDate = isToday(date)
+    <div className="overflow-auto tall:min-h-0 tall:flex-1">
+      <table className="w-full border-collapse">
+        <thead className="sticky top-0 z-10 bg-white dark:bg-gray-800">
+          <tr>
+            <th className="border p-3 text-left">Date</th>
+            {challenge.challenges.map((item) => (
+              <th key={item.id} className="border p-3 text-center">
+                <span
+                  className="text-xl"
+                  role="img"
+                  aria-label="challenge icon"
+                >
+                  {item.icon}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {challengeDates.map((date) => {
+            const dateStr = date.toISOString().split('T')[0]
+            const isInteractive = isInteractiveDate(date)
+            const isTodayDate = isToday(date)
 
-          return (
-            <tr
-              key={dateStr}
-              className={isTodayDate ? 'bg-blue-50 dark:bg-blue-900/30' : ''}
-              ref={isTodayDate ? todayRowRef : undefined}
-            >
-              <td
-                className={`border p-3 font-medium ${
-                  isTodayDate
-                    ? 'text-blue-700 dark:text-blue-300'
-                    : isInteractive
-                      ? ''
-                      : 'text-gray-400 dark:text-gray-500'
-                }`}
+            return (
+              <tr
+                key={dateStr}
+                className={isTodayDate ? 'bg-blue-50 dark:bg-blue-900/30' : ''}
+                ref={isTodayDate ? todayRowRef : undefined}
               >
-                {formatDate(date)}
-              </td>
-              {challenge.challenges.map((item) => (
-                <td key={item.id} className="border p-3">
-                  <CompletionCell
-                    dateStr={dateStr}
-                    itemId={item.id}
-                    isInteractive={isInteractive}
-                  />
+                <td
+                  className={`border p-3 font-medium ${
+                    isTodayDate
+                      ? 'text-blue-700 dark:text-blue-300'
+                      : isInteractive
+                        ? ''
+                        : 'text-gray-400 dark:text-gray-500'
+                  }`}
+                >
+                  {formatDate(date)}
                 </td>
-              ))}
-            </tr>
-          )
-        })}
-      </tbody>
-    </table>
+                {challenge.challenges.map((item) => (
+                  <td key={item.id} className="border p-3">
+                    <CompletionCell
+                      dateStr={dateStr}
+                      itemId={item.id}
+                      isInteractive={isInteractive}
+                    />
+                  </td>
+                ))}
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
   )
 }

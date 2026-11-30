@@ -24,7 +24,15 @@ import { AppActivityTracker } from './components/AppActivityTracker'
 import { removeDeviceToken } from './firebase/reminders'
 
 // Layout with navigation
-function Layout({ children }: { children: React.ReactNode }) {
+// `fullHeight` pins the layout to the viewport so the page itself never
+// scrolls; the page content is expected to provide its own scroll area.
+function Layout({
+  children,
+  fullHeight = false
+}: {
+  children: React.ReactNode
+  fullHeight?: boolean
+}) {
   const { currentUser, logout } = useAuth()
   const location = useLocation()
 
@@ -57,8 +65,12 @@ function Layout({ children }: { children: React.ReactNode }) {
   const pageTitle = getPageTitle()
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="bg-white shadow dark:bg-gray-800">
+    <div
+      className={`min-h-screen bg-gray-50 dark:bg-gray-900 ${
+        fullHeight ? 'tall:flex tall:h-dvh tall:min-h-0 tall:flex-col' : ''
+      }`}
+    >
+      <header className="shrink-0 bg-white shadow dark:bg-gray-800">
         <div className="container mx-auto flex max-w-6xl items-center justify-between p-4">
           <Link to="/" className="text-xl font-bold">
             28 Day Challenge
@@ -87,7 +99,11 @@ function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="container mx-auto max-w-6xl p-4">
+      <main
+        className={`container mx-auto max-w-6xl p-4 ${
+          fullHeight ? 'tall:flex tall:min-h-0 tall:flex-1 tall:flex-col' : ''
+        }`}
+      >
         {!isChallengeDetailsPage && currentUser && pageTitle && (
           <div className="mb-6 flex items-center">
             <Link
@@ -219,7 +235,7 @@ function App() {
               path="/challenges/:challengeId"
               element={
                 <ProtectedRoute>
-                  <Layout>
+                  <Layout fullHeight>
                     <ChallengeTracker />
                   </Layout>
                 </ProtectedRoute>

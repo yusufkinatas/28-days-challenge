@@ -18,7 +18,7 @@ function ChallengeContent() {
   }
 
   return (
-    <div>
+    <div className="tall:flex tall:min-h-0 tall:flex-1 tall:flex-col">
       <ChallengeHeader />
       <ChallengeTable />
     </div>
