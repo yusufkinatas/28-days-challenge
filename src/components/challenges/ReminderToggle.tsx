@@ -11,6 +11,7 @@ import {
   isPushSupported,
   isStandalone
 } from '../../firebase/reminders'
+import { iconButtonClass } from '../ui/iconButton'
 
 interface ReminderToggleProps {
   challengeId: string
@@ -99,10 +100,8 @@ export function ReminderToggle({ challengeId }: ReminderToggleProps) {
     <button
       onClick={handleClick}
       disabled={busy}
-      className={`disabled:opacity-50 ${
-        enabled
-          ? 'text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300'
-          : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
+      className={`${iconButtonClass} ${
+        enabled ? '!text-indigo-600 dark:!text-indigo-400' : ''
       }`}
       title={title}
       aria-label={title}

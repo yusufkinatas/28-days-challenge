@@ -2,8 +2,14 @@ import { useEffect, useState } from 'react'
 import { getUserChallenges, deleteChallenge } from '../../firebase/services'
 import { FirebaseChallenge } from '../../types'
 import { Link, useNavigate } from 'react-router-dom'
-import { PlusCircle, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Pencil, Trash2 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { getChallengeStatus } from '../../utils/challengeDays'
+import { iconButtonClass } from '../ui/iconButton'
+import { DayStrip, getStatusLabel } from './DayStrip'
+
+const primaryButtonClass =
+  'inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500'
 
 export function ChallengeList() {
   const [challenges, setChallenges] = useState<FirebaseChallenge[]>([])
@@ -70,71 +76,112 @@ export function ChallengeList() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Your Challenges</h2>
-        <Link
-          to="/challenges/new"
-          className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-        >
-          <PlusCircle size={20} />
-          <span>New Challenge</span>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <h2 className="font-display text-2xl font-bold tracking-tight">
+          Your challenges
+        </h2>
+        <Link to="/challenges/new" className={primaryButtonClass}>
+          <Plus size={18} />
+          <span>New challenge</span>
         </Link>
       </div>
 
       {challenges.length === 0 ? (
-        <div className="rounded-lg bg-gray-50 py-8 text-center dark:bg-gray-900">
+        <div className="rounded-2xl border border-dashed px-4 py-12 text-center dark:border-gray-700">
           <p className="mb-4 text-gray-600 dark:text-gray-300">
             You do not have any challenges yet.
           </p>
-          <Link
-            to="/challenges/new"
-            className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-          >
-            <PlusCircle size={20} />
-            <span>Create Your First Challenge</span>
+          <Link to="/challenges/new" className={primaryButtonClass}>
+            <Plus size={18} />
+            <span>Create your first challenge</span>
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {challenges.map((challenge) => (
-            <Link
-              key={challenge.id}
-              to={`/challenges/${challenge.id}`}
-              className="group relative block rounded-lg border bg-white p-6 shadow-sm transition-shadow hover:shadow-md dark:bg-gray-800"
-            >
-              <h3 className="mb-2 text-xl font-bold">{challenge.title}</h3>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {challenges.map((challenge) => {
+            const status = getChallengeStatus(challenge)
+            const isOwner =
+              challenge.createdBy === currentUser?.uid && !!challenge.id
 
-              <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400">
-                <span>
-                  {new Date(challenge.startDate).toLocaleDateString()} -{' '}
-                  {new Date(challenge.endDate).toLocaleDateString()}
-                </span>
-                <span>{challenge.participants.length} participants</span>
-              </div>
+            return (
+              <Link
+                key={challenge.id}
+                to={`/challenges/${challenge.id}`}
+                className="group block rounded-2xl border bg-white p-5 transition hover:border-gray-300 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-gray-800 dark:bg-gray-850 dark:hover:border-gray-700"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <span
+                      className={`text-xs font-semibold uppercase tracking-wider ${
+                        status.phase === 'active'
+                          ? 'text-indigo-600 dark:text-indigo-400'
+                          : 'text-gray-500 dark:text-gray-400'
+                      }`}
+                    >
+                      {getStatusLabel(status)}
+                    </span>
+                    <h3 className="mt-0.5 truncate font-display text-xl font-bold tracking-tight">
+                      {challenge.title}
+                    </h3>
+                  </div>
 
-              {challenge.createdBy === currentUser?.uid && challenge.id && (
-                <div className="absolute right-4 top-4 flex items-center gap-2">
-                  <button
-                    onClick={(e) => handleEditClick(e, challenge.id as string)}
-                    className="rounded bg-blue-600 p-1 text-white hover:bg-blue-700"
-                    aria-label="Edit challenge"
-                  >
-                    <Pencil size={16} />
-                  </button>
-                  <button
-                    onClick={(e) =>
-                      handleDeleteChallenge(e, challenge.id as string)
-                    }
-                    className="rounded bg-red-600 p-1 text-white hover:bg-red-700"
-                    aria-label="Delete challenge"
-                    disabled={deleteLoading === challenge.id}
-                  >
-                    <Trash2 size={16} />
-                  </button>
+                  {isOwner && (
+                    <div className="-mr-2 -mt-1.5 flex shrink-0 items-center">
+                      <button
+                        onClick={(e) =>
+                          handleEditClick(e, challenge.id as string)
+                        }
+                        className={iconButtonClass}
+                        title="Edit challenge"
+                        aria-label="Edit challenge"
+                      >
+                        <Pencil size={18} />
+                      </button>
+                      <button
+                        onClick={(e) =>
+                          handleDeleteChallenge(e, challenge.id as string)
+                        }
+                        className={`${iconButtonClass} hover:!text-red-600 dark:hover:!text-red-400`}
+                        title="Delete challenge"
+                        aria-label="Delete challenge"
+                        disabled={deleteLoading === challenge.id}
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  )}
                 </div>
-              )}
-            </Link>
-          ))}
+
+                <div
+                  className="mt-3 flex gap-1.5 overflow-hidden text-xl leading-7"
+                  aria-hidden="true"
+                >
+                  {challenge.challenges.map((item) => (
+                    <span key={item.id} className="shrink-0">
+                      {item.icon}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-4 flex">
+                  <DayStrip status={status} />
+                </div>
+
+                <div className="mt-3 flex justify-between gap-3 text-sm text-gray-500 dark:text-gray-400">
+                  <span>
+                    {new Date(challenge.startDate).toLocaleDateString()} -{' '}
+                    {new Date(challenge.endDate).toLocaleDateString()}
+                  </span>
+                  <span>
+                    {challenge.participants.length}{' '}
+                    {challenge.participants.length === 1
+                      ? 'participant'
+                      : 'participants'}
+                  </span>
+                </div>
+              </Link>
+            )
+          })}
         </div>
       )}
     </div>

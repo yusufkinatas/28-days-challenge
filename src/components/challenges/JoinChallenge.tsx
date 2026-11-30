@@ -68,7 +68,7 @@ export function JoinChallenge() {
 
   return (
     <div className="py-8 text-center">
-      <Clock className="mx-auto mb-4 size-12 animate-pulse text-blue-600 dark:text-blue-400" />
+      <Clock className="mx-auto mb-4 size-12 animate-pulse text-indigo-600 dark:text-indigo-400" />
       <p>Joining challenge...</p>
     </div>
   )

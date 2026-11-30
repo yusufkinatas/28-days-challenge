@@ -1,5 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import '@fontsource-variable/figtree'
+import '@fontsource-variable/bricolage-grotesque'
 import 'tailwindcss/tailwind.css'
 import './utils/animations.css'
 import './utils/theme.css'

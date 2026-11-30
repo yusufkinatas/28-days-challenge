@@ -11,7 +11,7 @@ export function AuthTabs() {
         <button
           className={`flex-1 py-3 text-center ${
             activeTab === 'login'
-              ? 'border-b-2 border-blue-500 font-medium text-blue-600 dark:text-blue-400'
+              ? 'border-b-2 border-indigo-500 font-medium text-indigo-600 dark:text-indigo-400'
               : 'text-gray-500 dark:text-gray-400'
           }`}
           onClick={() => setActiveTab('login')}
@@ -21,7 +21,7 @@ export function AuthTabs() {
         <button
           className={`flex-1 py-3 text-center ${
             activeTab === 'register'
-              ? 'border-b-2 border-blue-500 font-medium text-blue-600 dark:text-blue-400'
+              ? 'border-b-2 border-indigo-500 font-medium text-indigo-600 dark:text-indigo-400'
               : 'text-gray-500 dark:text-gray-400'
           }`}
           onClick={() => setActiveTab('register')}

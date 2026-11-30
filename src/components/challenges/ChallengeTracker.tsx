@@ -6,12 +6,16 @@ function ChallengeContent() {
   const { loading, error, challenge } = useChallengeContext()
 
   if (loading) {
-    return <div className="py-8 text-center">Loading challenge...</div>
+    return (
+      <div className="px-4 py-12 text-center text-gray-500 dark:text-gray-400">
+        Loading challenge...
+      </div>
+    )
   }
 
   if (error || !challenge) {
     return (
-      <div className="rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300">
+      <div className="m-4 rounded-lg border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300">
         {error || 'Failed to load challenge'}
       </div>
     )
