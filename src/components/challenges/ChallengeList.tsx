@@ -8,6 +8,14 @@ import { getChallengeStatus } from '../../utils/challengeDays'
 import { iconButtonClass } from '../ui/iconButton'
 import { DayStrip, getStatusLabel } from './DayStrip'
 
+// When the app is launched on the dashboard (or the login page, which lands
+// on the dashboard after signing in), jump straight into the active
+// challenge. This only happens once per app launch so the dashboard stays
+// reachable afterwards via the logo / back button.
+const launchPath = window.location.pathname
+let shouldAutoOpenActiveChallenge =
+  launchPath === '/' || launchPath === '/login'
+
 const primaryButtonClass =
   'inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500'
 
@@ -24,6 +32,23 @@ export function ChallengeList() {
       try {
         setLoading(true)
         const userChallenges = await getUserChallenges()
+
+        if (shouldAutoOpenActiveChallenge) {
+          shouldAutoOpenActiveChallenge = false
+          // If several are active, open the most recently started one
+          const activeChallenge = userChallenges
+            .filter(
+              (challenge) =>
+                challenge.id && getChallengeStatus(challenge).phase === 'active'
+            )
+            .sort((a, b) => b.startDate - a.startDate)[0]
+
+          if (activeChallenge) {
+            navigate(`/challenges/${activeChallenge.id}`)
+            return
+          }
+        }
+
         setChallenges(userChallenges)
       } catch (err) {
         console.error('Error fetching challenges:', err)
@@ -34,7 +59,7 @@ export function ChallengeList() {
     }
 
     fetchChallenges()
-  }, [])
+  }, [navigate])
 
   const handleDeleteChallenge = async (
     e: React.MouseEvent,
