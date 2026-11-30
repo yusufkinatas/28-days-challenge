@@ -49,7 +49,10 @@ export function ChallengeList() {
           }
         }
 
-        setChallenges(userChallenges)
+        // Newest first
+        setChallenges(
+          [...userChallenges].sort((a, b) => b.startDate - a.startDate)
+        )
       } catch (err) {
         console.error('Error fetching challenges:', err)
         setError('Failed to load challenges')
