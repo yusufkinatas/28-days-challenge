@@ -169,7 +169,7 @@ export function UserProfileEditor() {
         <button
           type="submit"
           disabled={saving}
-          className="flex w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:bg-blue-300 dark:disabled:bg-blue-900"
+          className="flex w-full items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:bg-indigo-300 dark:disabled:bg-indigo-900"
         >
           {saving ? 'Saving...' : 'Save Profile'}
           {!saving && <Save size={16} />}

@@ -6,9 +6,9 @@ export function ChallengeRules() {
   if (!challenge) return null
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {challenge.challenges.map((item) => (
-        <div key={item.id} className="flex items-start gap-2">
+        <div key={item.id} className="flex items-start gap-3">
           <div className="shrink-0 pt-0.5">
             <span className="text-xl" role="img" aria-label="challenge icon">
               {item.icon}

@@ -241,7 +241,7 @@ export function EditChallengeForm() {
             <button
               type="button"
               onClick={addChallengeItem}
-              className="flex items-center gap-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+              className="flex items-center gap-1 text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
             >
               <PlusCircle size={18} />
               <span>Add Item</span>
@@ -338,7 +338,7 @@ export function EditChallengeForm() {
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:bg-blue-300 dark:disabled:bg-blue-900"
+            className="rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:bg-indigo-300 dark:disabled:bg-indigo-900"
           >
             {isSaving ? 'Saving Changes...' : 'Save Changes'}
           </button>

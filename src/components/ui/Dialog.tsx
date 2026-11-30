@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { iconButtonClass } from './iconButton'
 
 type DialogProps = {
   isOpen: boolean
@@ -50,21 +51,27 @@ export function Dialog({ isOpen, onClose, title, children }: DialogProps) {
   if (!mounted || !isOpen) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-gray-950/60 p-3 backdrop-blur-sm sm:items-center sm:p-4">
       <div
         ref={dialogRef}
-        className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg dark:bg-gray-800"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="animate-fade-in flex max-h-[85dvh] w-full max-w-md flex-col rounded-2xl border bg-white shadow-xl dark:border-gray-700 dark:bg-gray-850"
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{title}</h2>
+        <div className="flex shrink-0 items-center justify-between gap-2 py-3 pl-5 pr-3">
+          <h2 className="font-display text-lg font-bold tracking-tight">
+            {title}
+          </h2>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+            className={iconButtonClass}
+            aria-label="Close"
           >
             <X size={20} />
           </button>
         </div>
-        <div>{children}</div>
+        <div className="overflow-y-auto px-5 pb-5">{children}</div>
       </div>
     </div>,
     document.body

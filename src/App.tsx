@@ -22,9 +22,18 @@ import { ThemeProvider } from './context/ThemeContext'
 import { ThemeToggle } from './components/ui/ThemeToggle'
 import { AppActivityTracker } from './components/AppActivityTracker'
 import { removeDeviceToken } from './firebase/reminders'
+import { iconButtonClass } from './components/ui/iconButton'
 
 // Layout with navigation
-function Layout({ children }: { children: React.ReactNode }) {
+// `fullHeight` pins the layout to the viewport so the page itself never
+// scrolls; the page content is expected to provide its own scroll area.
+function Layout({
+  children,
+  fullHeight = false
+}: {
+  children: React.ReactNode
+  fullHeight?: boolean
+}) {
   const { currentUser, logout } = useAuth()
   const location = useLocation()
 
@@ -57,29 +66,56 @@ function Layout({ children }: { children: React.ReactNode }) {
   const pageTitle = getPageTitle()
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="bg-white shadow dark:bg-gray-800">
-        <div className="container mx-auto flex max-w-6xl items-center justify-between p-4">
-          <Link to="/" className="text-xl font-bold">
-            28 Day Challenge
+    <div
+      className={`min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 ${
+        fullHeight ? 'tall:flex tall:h-dvh tall:min-h-0 tall:flex-col' : ''
+      }`}
+    >
+      <header className="shrink-0 border-b bg-white dark:border-gray-800 dark:bg-gray-900">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 pl-4 pr-2 sm:pr-4">
+          <Link
+            to="/"
+            className="flex items-center gap-2 rounded-lg font-display text-lg font-bold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-500"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="size-5 text-indigo-600 dark:text-indigo-400"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="9.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+              />
+            </svg>
+            <span>28 Days</span>
           </Link>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1">
             <ThemeToggle />
             {currentUser && (
               <>
                 <Link
                   to="/profile"
-                  className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                  className={`${iconButtonClass} sm:w-auto sm:gap-2 sm:px-3`}
+                  title="My Profile"
+                  aria-label="My Profile"
                 >
-                  <User size={16} />
-                  <span>My Profile</span>
+                  <User size={18} />
+                  <span className="hidden text-sm font-medium sm:inline">
+                    My Profile
+                  </span>
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="flex items-center gap-2 text-sm text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                  className={iconButtonClass}
+                  title="Log out"
+                  aria-label="Log out"
                 >
-                  <LogOut size={16} />
+                  <LogOut size={18} />
                 </button>
               </>
             )}
@@ -87,21 +123,30 @@ function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="container mx-auto max-w-6xl p-4">
-        {!isChallengeDetailsPage && currentUser && pageTitle && (
-          <div className="mb-6 flex items-center">
-            <Link
-              to="/"
-              className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-            >
-              Home
-            </Link>
-            <span className="mx-2 text-gray-400 dark:text-gray-500">/</span>
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
-              {pageTitle}
-            </span>
-          </div>
-        )}
+      <main
+        className={
+          fullHeight
+            ? 'mx-auto w-full max-w-5xl tall:flex tall:min-h-0 tall:flex-1 tall:flex-col'
+            : 'mx-auto w-full max-w-5xl p-4'
+        }
+      >
+        {!isChallengeDetailsPage &&
+          path !== '/' &&
+          currentUser &&
+          pageTitle && (
+            <div className="mb-6 flex items-center">
+              <Link
+                to="/"
+                className="text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+              >
+                Home
+              </Link>
+              <span className="mx-2 text-gray-400 dark:text-gray-500">/</span>
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                {pageTitle}
+              </span>
+            </div>
+          )}
         {children}
       </main>
     </div>
@@ -160,7 +205,7 @@ function PublicJoinChallenge() {
 
   return (
     <div className="py-8 text-center">
-      <Clock className="mx-auto mb-4 size-12 animate-pulse text-blue-600 dark:text-blue-400" />
+      <Clock className="mx-auto mb-4 size-12 animate-pulse text-indigo-600 dark:text-indigo-400" />
       <p>Processing your invitation...</p>
     </div>
   )
@@ -219,7 +264,7 @@ function App() {
               path="/challenges/:challengeId"
               element={
                 <ProtectedRoute>
-                  <Layout>
+                  <Layout fullHeight>
                     <ChallengeTracker />
                   </Layout>
                 </ProtectedRoute>

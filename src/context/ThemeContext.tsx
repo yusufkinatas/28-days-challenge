@@ -31,7 +31,7 @@ const readPreference = (): ThemePreference => {
 const applyTheme = (theme: 'light' | 'dark') => {
   document.documentElement.classList.toggle('dark', theme === 'dark')
   const meta = document.querySelector('meta[name="theme-color"]')
-  meta?.setAttribute('content', theme === 'dark' ? '#1f2937' : '#ffffff')
+  meta?.setAttribute('content', theme === 'dark' ? '#13141f' : '#ffffff')
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
