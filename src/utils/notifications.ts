@@ -18,8 +18,24 @@ export const getRandomMotivationalMessage = (): string => {
   return motivationalMessages[randomIndex]
 }
 
-// Play a success sound
+// Sound preference, stored per device like the theme
+const SOUND_STORAGE_KEY = 'soundEnabled'
+
+export const isSoundEnabled = (): boolean =>
+  localStorage.getItem(SOUND_STORAGE_KEY) !== 'false'
+
+export const setSoundEnabled = (enabled: boolean): void => {
+  if (enabled) {
+    localStorage.removeItem(SOUND_STORAGE_KEY)
+  } else {
+    localStorage.setItem(SOUND_STORAGE_KEY, 'false')
+  }
+}
+
+// Play a success sound, unless sounds are turned off in settings
 export const playSuccessSound = (): void => {
+  if (!isSoundEnabled()) return
+
   const sound = new Audio('/sounds/success.mp3')
   sound.volume = 0.5
   sound.play().catch((error) => {
