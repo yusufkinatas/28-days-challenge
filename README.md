@@ -18,7 +18,8 @@ A web application for creating and tracking 28-day challenges. This tool helps u
 
 - **Frontend**: React with TypeScript
 - **Build Tool**: Vite
-- **Backend/Database**: Firebase (Authentication and Firestore)
+- **Backend/Database**: Supabase (Auth and Postgres)
+- **Push notifications and hosting**: Firebase (Cloud Messaging and Hosting)
 - **Routing**: React Router DOM
 - **Styling**: TailwindCSS
 - **Icons**: Lucide React
@@ -27,7 +28,7 @@ A web application for creating and tracking 28-day challenges. This tool helps u
 
 - Node.js (v20 or later)
 - pnpm
-- A Firebase account (for your own deployment)
+- A Supabase project, and a Firebase project for push notifications and hosting (for your own deployment)
 
 ## Getting Started
 
@@ -44,15 +45,20 @@ cd 28-days-challenge
 pnpm install
 ```
 
-### 3. Firebase Setup (for your own deployment)
+### 3. Supabase Setup (for your own deployment)
 
-This project uses Firebase for authentication and data storage. The repository includes a configuration with demo credentials, but for your own deployment:
+Accounts and data live in Supabase. For your own deployment:
 
-1. Create a new project in the [Firebase Console](https://console.firebase.google.com/)
-2. Enable Authentication (Email/Password and Google providers)
-3. Create a Firestore database
-4. Get your Firebase configuration from Project Settings
-5. Update the configuration in `src/firebase/config.ts`
+1. Create a project at [supabase.com](https://supabase.com/)
+2. Run the SQL files in `supabase/migrations/` in order (SQL Editor, or `supabase db push`)
+3. In Authentication, enable the Email and Google providers, and add your site URL (and `http://localhost:5173`) to the redirect URLs
+4. Put your project URL and publishable key in `src/supabase/config.ts`
+
+Firebase is still used for push notifications (Cloud Messaging) and hosting: its web configuration is in `src/firebase/config.ts`.
+
+#### Moving existing data from Firebase
+
+The **Import from Firebase** workflow (Actions tab) copies accounts, profiles, challenges, completions and reminder settings from the old Firebase project into Supabase. It needs the `SUPABASE_SERVICE_ROLE_KEY` repository secret. Run it with **dry run** first to see the counts, then without. It only reads Firebase and can be run again safely. Passwords cannot be copied: people who signed in with a password use **Forgot password?** once, and Google sign-in keeps working.
 
 ### 4. Start the development server
 
@@ -69,7 +75,7 @@ Push notifications are sent through Firebase Cloud Messaging by `scripts/notific
 - sends a reminder from 20:00 in each user's local time, if they have notifications on for an active challenge and haven't opened the app that day (at most once a day)
 - notifies participants who have notifications on when someone new joins the challenge
 
-Setup: the workflow reuses the `FIREBASE_SERVICE_ACCOUNT_DAYS_CHALLENGE_96F21` secret (the same service account the Hosting deploy uses). That service account needs the **Cloud Datastore User** and **Firebase Cloud Messaging Admin** roles in Google Cloud IAM; both are already granted for this project. You can run the workflow by hand from the Actions tab (**Run workflow**).
+Setup: the workflow reuses the `FIREBASE_SERVICE_ACCOUNT_DAYS_CHALLENGE_96F21` secret (the same service account the Hosting deploy uses), which needs the **Firebase Cloud Messaging Admin** role in Google Cloud IAM, and reads the data from Supabase with the `SUPABASE_SERVICE_ROLE_KEY` repository secret (the project's secret key, from Supabase → Project Settings → API keys). You can run the workflow by hand from the Actions tab (**Run workflow**).
 
 Notes:
 
@@ -95,7 +101,9 @@ pnpm serve
 
 - `src/components/`: React components organized by feature
 - `src/context/`: React Context for state management
-- `src/firebase/`: Firebase configuration and utility functions
+- `src/supabase/`: Supabase client, data services and reminder settings
+- `src/firebase/`: Firebase app configuration (push notifications only)
+- `supabase/migrations/`: database schema, access rules and functions
 - `src/hooks/`: Custom React hooks
 - `src/types/`: TypeScript type definitions
 - `src/utils/`: Utility functions

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { getUserProfile, updateUserProfile } from '../../firebase/services'
+import { getUserProfile, updateUserProfile } from '../../supabase/services'
 import { isSoundEnabled, setSoundEnabled } from '../../utils/notifications'
 import { Save, User, Palette, Volume2, VolumeX } from 'lucide-react'
 

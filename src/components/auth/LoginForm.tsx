@@ -9,8 +9,26 @@ export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
 
-  const { login, loginWithGoogle } = useAuth()
+  const [notice, setNotice] = useState('')
+
+  const { login, loginWithGoogle, resetPassword } = useAuth()
   const navigate = useNavigate()
+
+  const handleForgotPassword = async () => {
+    setNotice('')
+    if (!email) {
+      setError('Enter your email first, then tap "Forgot password?"')
+      return
+    }
+    try {
+      setError('')
+      await resetPassword(email)
+      setNotice('Check your email for a link to set a new password.')
+    } catch (err) {
+      setError('Failed to send the reset email. Try again in a minute.')
+      console.error(err)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -78,6 +96,12 @@ export function LoginForm() {
       {error && (
         <div className="mb-4 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:border-red-700 dark:bg-red-900/30 dark:text-red-300">
           {error}
+        </div>
+      )}
+
+      {notice && (
+        <div className="mb-4 rounded border border-green-400 bg-green-100 px-4 py-3 text-green-800 dark:border-green-700 dark:bg-green-900/30 dark:text-green-300">
+          {notice}
         </div>
       )}
 
@@ -157,6 +181,14 @@ export function LoginForm() {
           className="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:bg-indigo-300 dark:disabled:bg-indigo-900"
         >
           {isLoading ? 'Logging in...' : 'Log In'}
+        </button>
+
+        <button
+          type="button"
+          onClick={handleForgotPassword}
+          className="w-full text-center text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
+        >
+          Forgot password?
         </button>
       </form>
     </div>

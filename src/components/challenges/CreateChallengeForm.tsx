@@ -1,7 +1,7 @@
 import { PlusCircle, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { createChallenge } from '../../firebase/services'
+import { createChallenge } from '../../supabase/services'
 import { ChallengeItem, FirebaseChallenge } from '../../types'
 
 // Default emoji for new challenge items

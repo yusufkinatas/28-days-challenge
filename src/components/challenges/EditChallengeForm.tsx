@@ -5,7 +5,7 @@ import {
   getChallenge,
   updateChallenge,
   deleteChallenge
-} from '../../firebase/services'
+} from '../../supabase/services'
 import { ChallengeItem, FirebaseChallenge } from '../../types'
 import { useAuth } from '../../context/AuthContext'
 

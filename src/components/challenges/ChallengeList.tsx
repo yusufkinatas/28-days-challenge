@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getUserChallenges, deleteChallenge } from '../../firebase/services'
+import { getUserChallenges, deleteChallenge } from '../../supabase/services'
 import { FirebaseChallenge } from '../../types'
 import { Link, useNavigate } from 'react-router-dom'
 import { Plus, Pencil, Trash2 } from 'lucide-react'

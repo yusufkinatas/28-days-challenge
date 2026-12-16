@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import {
   getChallenge,
   addParticipantToChallenge
-} from '../../firebase/services'
+} from '../../supabase/services'
 import { Clock } from 'lucide-react'
 
 export function JoinChallenge() {
