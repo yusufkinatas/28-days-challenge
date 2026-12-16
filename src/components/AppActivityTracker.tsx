@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { recordAppOpen, syncDeviceToken } from '../firebase/reminders'
+import { recordAppOpen, syncDeviceToken } from '../supabase/reminders'
 
 /**
  * Records that the user opened the app today (so the 20:00 reminder is

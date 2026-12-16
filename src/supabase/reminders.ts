@@ -1,27 +1,24 @@
 import {
-  arrayRemove,
-  arrayUnion,
-  doc,
-  getDoc,
-  setDoc
-} from 'firebase/firestore'
-import {
   deleteToken,
   getMessaging,
   getToken,
   isSupported
 } from 'firebase/messaging'
-import app, { auth, db } from './config'
+import app from '../firebase/config'
+import { getCurrentUserId, supabase } from './config'
 
 /**
  * Daily reminder notifications.
  *
- * Each user has a `notificationSettings/{uid}` document:
+ * Each user has a `notification_settings` row in Supabase:
  *  - tokens: FCM tokens, one per device that enabled reminders
- *  - challengeIds: challenges the user wants reminders for
- *  - remindersEnabled: true while challengeIds is non-empty
- *  - timeZone: IANA time zone of the last device that opened the app
- *  - lastActiveDate: local YYYY-MM-DD of the last time the app was opened
+ *  - challenge_ids: challenges the user wants reminders for
+ *  - reminders_enabled: true while challenge_ids is non-empty
+ *  - time_zone: IANA time zone of the last device that opened the app
+ *  - last_active_date: local YYYY-MM-DD of the last time the app was opened
+ *
+ * The pushes themselves still go through Firebase Cloud Messaging, which is
+ * the only part of Firebase the app keeps.
  *
  * scripts/notifications/send.js runs every 15 minutes on GitHub Actions and
  * sends a push from 20:00 local time to users who have reminders enabled for
@@ -37,11 +34,53 @@ export interface NotificationSettings {
   lastActiveDate?: string
 }
 
+type SettingsRow = {
+  user_id: string
+  tokens: string[] | null
+  challenge_ids: string[] | null
+  reminders_enabled: boolean | null
+  time_zone: string | null
+  last_active_date: string | null
+}
+
 const SW_URL = '/sw.js'
 const TOKEN_KEY = 'pushToken'
 const activeKey = (uid: string) => `lastActiveRecorded:${uid}`
 
-const settingsRef = (uid: string) => doc(db, 'notificationSettings', uid)
+const readRow = async (uid: string) => {
+  const { data, error } = await supabase
+    .from('notification_settings')
+    .select('*')
+    .eq('user_id', uid)
+    .maybeSingle()
+  if (error) throw error
+  return data as SettingsRow | null
+}
+
+// Read the row, let `change` edit it, write it back.
+const patchSettings = async (
+  uid: string,
+  change: (row: SettingsRow) => Partial<SettingsRow>
+) => {
+  const current = (await readRow(uid)) ?? {
+    user_id: uid,
+    tokens: [],
+    challenge_ids: [],
+    reminders_enabled: false,
+    time_zone: null,
+    last_active_date: null
+  }
+  const { error } = await supabase
+    .from('notification_settings')
+    .upsert({ user_id: uid, ...change(current) })
+  if (error) throw error
+}
+
+const add = (list: string[] | null, value: string) => [
+  ...new Set([...(list ?? []), value])
+]
+const remove = (list: string[] | null, value: string) =>
+  (list ?? []).filter((item) => item !== value)
 
 export const getTimeZone = () =>
   Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -103,8 +142,15 @@ const getDeviceToken = async () => {
 export const getNotificationSettings = async (
   uid: string
 ): Promise<NotificationSettings | null> => {
-  const snap = await getDoc(settingsRef(uid))
-  return snap.exists() ? (snap.data() as NotificationSettings) : null
+  const row = await readRow(uid)
+  if (!row) return null
+  return {
+    tokens: row.tokens ?? [],
+    challengeIds: row.challenge_ids ?? [],
+    remindersEnabled: !!row.reminders_enabled,
+    timeZone: row.time_zone ?? undefined,
+    lastActiveDate: row.last_active_date ?? undefined
+  }
 }
 
 /**
@@ -117,11 +163,10 @@ export const recordAppOpen = async (uid: string) => {
   const marker = `${today}|${timeZone}`
   if (localStorage.getItem(activeKey(uid)) === marker) return
 
-  await setDoc(
-    settingsRef(uid),
-    { lastActiveDate: today, timeZone },
-    { merge: true }
-  )
+  await patchSettings(uid, () => ({
+    last_active_date: today,
+    time_zone: timeZone
+  }))
   localStorage.setItem(activeKey(uid), marker)
 }
 
@@ -137,25 +182,17 @@ export const syncDeviceToken = async (uid: string) => {
   const token = await getDeviceToken()
   if (token === previous) return
 
-  await setDoc(
-    settingsRef(uid),
-    { tokens: arrayUnion(token), timeZone: getTimeZone() },
-    { merge: true }
-  )
-  if (previous) {
-    await setDoc(
-      settingsRef(uid),
-      { tokens: arrayRemove(previous) },
-      { merge: true }
-    )
-  }
+  await patchSettings(uid, (row) => ({
+    tokens: add(previous ? remove(row.tokens, previous) : row.tokens, token),
+    time_zone: getTimeZone()
+  }))
 }
 
 export class NotificationPermissionError extends Error {}
 
 export const enableChallengeReminder = async (challengeId: string) => {
-  const user = auth.currentUser
-  if (!user) throw new Error('User not authenticated')
+  const uid = await getCurrentUserId()
+  if (!uid) throw new Error('User not authenticated')
 
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') {
@@ -164,36 +201,23 @@ export const enableChallengeReminder = async (challengeId: string) => {
 
   const token = await getDeviceToken()
 
-  await setDoc(
-    settingsRef(user.uid),
-    {
-      tokens: arrayUnion(token),
-      challengeIds: arrayUnion(challengeId),
-      remindersEnabled: true,
-      timeZone: getTimeZone(),
-      lastActiveDate: getLocalDate()
-    },
-    { merge: true }
-  )
+  await patchSettings(uid, (row) => ({
+    tokens: add(row.tokens, token),
+    challenge_ids: add(row.challenge_ids, challengeId),
+    reminders_enabled: true,
+    time_zone: getTimeZone(),
+    last_active_date: getLocalDate()
+  }))
 }
 
 export const disableChallengeReminder = async (challengeId: string) => {
-  const user = auth.currentUser
-  if (!user) throw new Error('User not authenticated')
+  const uid = await getCurrentUserId()
+  if (!uid) throw new Error('User not authenticated')
 
-  const settings = await getNotificationSettings(user.uid)
-  const remaining = (settings?.challengeIds ?? []).filter(
-    (id) => id !== challengeId
-  )
-
-  await setDoc(
-    settingsRef(user.uid),
-    {
-      challengeIds: arrayRemove(challengeId),
-      remindersEnabled: remaining.length > 0
-    },
-    { merge: true }
-  )
+  await patchSettings(uid, (row) => {
+    const remaining = remove(row.challenge_ids, challengeId)
+    return { challenge_ids: remaining, reminders_enabled: remaining.length > 0 }
+  })
 }
 
 /**
@@ -201,15 +225,11 @@ export const disableChallengeReminder = async (challengeId: string) => {
  * so another account signing in on the same device doesn't get them).
  */
 export const removeDeviceToken = async () => {
-  const user = auth.currentUser
+  const uid = await getCurrentUserId()
   const token = localStorage.getItem(TOKEN_KEY)
-  if (!user || !token) return
+  if (!uid || !token) return
 
-  await setDoc(
-    settingsRef(user.uid),
-    { tokens: arrayRemove(token) },
-    { merge: true }
-  )
+  await patchSettings(uid, (row) => ({ tokens: remove(row.tokens, token) }))
   localStorage.removeItem(TOKEN_KEY)
   try {
     await deleteToken(getMessaging(app))

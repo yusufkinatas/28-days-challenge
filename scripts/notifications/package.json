@@ -10,6 +10,7 @@
     "start": "node send.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "firebase-admin": "^13.0.0"
   }
 }

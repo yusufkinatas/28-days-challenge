@@ -1,9 +1,9 @@
 /**
  * Push notifications for 28 Days Challenge.
  *
- * Runs on a schedule in GitHub Actions (.github/workflows/notifications.yml),
- * so no paid Firebase plan is needed: FCM and Firestore work on the free
- * Spark plan. Each run:
+ * Runs on a schedule in GitHub Actions (.github/workflows/notifications.yml).
+ * Accounts and data live in Supabase; the pushes go out through Firebase
+ * Cloud Messaging, which works on the free Spark plan. Each run:
  *
  *  1. Daily reminder: from 20:00 in the user's local time until midnight,
  *     sends one reminder per day to users who turned on notifications for an
@@ -11,13 +11,15 @@
  *  2. New participant: notifies participants (with notifications on for the
  *     challenge) when someone new has joined since the last run.
  *
- * Credentials: FIREBASE_ADMIN_SERVICE_ACCOUNT env var holding a service
- * account JSON with the Cloud Datastore User and Firebase Cloud Messaging
- * Admin roles (the workflow passes the Hosting deploy secret).
+ * Credentials (GitHub Actions secrets):
+ *  - FIREBASE_ADMIN_SERVICE_ACCOUNT: service account JSON with the Firebase
+ *    Cloud Messaging Admin role (the workflow passes the Hosting deploy secret)
+ *  - SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY: the Supabase project and its
+ *    secret (service role) key, which bypasses row level security
  */
 const { initializeApp, cert } = require('firebase-admin/app')
-const { getFirestore, FieldValue } = require('firebase-admin/firestore')
 const { getMessaging } = require('firebase-admin/messaging')
+const { createClient } = require('@supabase/supabase-js')
 
 const REMINDER_HOUR = 20 // reminders go out from 20:00 local time
 const ONE_DAY = 24 * 60 * 60 * 1000
@@ -68,6 +70,17 @@ function joinNames(names) {
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 }
 
+// Throw on a failed Supabase call, otherwise hand back its data
+function ok({ data, error }) {
+  if (error) throw new Error(error.message)
+  return data
+}
+
+const without = (list, gone) => list.filter((item) => !gone.includes(item))
+
+const updateSettings = async (db, uid, patch) =>
+  ok(await db.from('notification_settings').update(patch).eq('user_id', uid))
+
 // Send a webpush to tokens; returns tokens that are no longer valid
 async function sendPush(tokens, { title, body, path, tag }) {
   const response = await getMessaging().sendEachForMulticast({
@@ -94,24 +107,23 @@ async function sendPush(tokens, { title, body, path, tag }) {
   return { invalid, successCount: response.successCount }
 }
 
-async function sendDailyReminder(db, userDoc, challenges, now) {
-  const uid = userDoc.id
-  const settings = userDoc.data()
+async function sendDailyReminder(db, settings, challenges, now) {
+  const uid = settings.user_id
   const tokens = settings.tokens || []
   if (tokens.length === 0) return 'no-tokens'
 
-  const local = safeLocalParts(now, settings.timeZone)
+  const local = safeLocalParts(now, settings.time_zone)
   if (local.hour < REMINDER_HOUR) return 'not-time'
-  if (settings.lastNotifiedDate === local.date) return 'already-sent'
-  if (settings.lastActiveDate === local.date) return 'active-today'
+  if (settings.last_notified_date === local.date) return 'already-sent'
+  if (settings.last_active_date === local.date) return 'active-today'
 
   const nowMs = now.getTime()
-  const active = (settings.challengeIds || [])
+  const active = (settings.challenge_ids || [])
     .map((id) => challenges.get(id))
     .filter(
       (c) =>
         c &&
-        (c.participants || []).includes(uid) &&
+        c.participants.includes(uid) &&
         nowMs >= c.startDate &&
         !isOver(c, nowMs)
     )
@@ -131,52 +143,59 @@ async function sendDailyReminder(db, userDoc, challenges, now) {
     tag: 'daily-reminder'
   })
 
-  const update = { lastNotifiedDate: local.date }
-  if (invalid.length > 0) update.tokens = FieldValue.arrayRemove(...invalid)
-  await userDoc.ref.update(update)
+  const update = { last_notified_date: local.date }
+  if (invalid.length > 0) update.tokens = without(tokens, invalid)
+  await updateSettings(db, uid, update)
 
   return successCount > 0 ? 'sent' : 'failed'
 }
 
 async function sendJoinNotifications(db, challenges, settingsByUid, now) {
-  const stateCol = db.collection('notificationState')
   const ids = [...challenges.keys()]
   if (ids.length === 0) return 0
-  const stateSnaps = await db.getAll(...ids.map((id) => stateCol.doc(id)))
+  const stateRows = ok(
+    await db.from('notification_state').select('*').in('challenge_id', ids)
+  )
+  const stateById = new Map(stateRows.map((row) => [row.challenge_id, row]))
+  const remember = async (id, participants) =>
+    ok(
+      await db
+        .from('notification_state')
+        .upsert({ challenge_id: id, known_participants: participants })
+    )
 
   let sent = 0
-  for (const stateSnap of stateSnaps) {
-    const challenge = challenges.get(stateSnap.id)
-    const participants = challenge.participants || []
+  for (const id of ids) {
+    const challenge = challenges.get(id)
+    const participants = challenge.participants
+    const state = stateById.get(id)
 
     // First time we see this challenge: remember participants, notify nobody
-    if (!stateSnap.exists) {
-      await stateSnap.ref.set({ knownParticipants: participants })
+    if (!state) {
+      await remember(id, participants)
       continue
     }
 
-    const known = new Set(stateSnap.data().knownParticipants || [])
-    const newcomers = participants.filter((id) => !known.has(id))
+    const known = new Set(state.known_participants || [])
+    const newcomers = participants.filter((uid) => !known.has(uid))
     if (newcomers.length === 0) continue
 
-    await stateSnap.ref.set({ knownParticipants: participants })
+    await remember(id, participants)
     if (isOver(challenge, now.getTime())) continue
 
-    const profiles = await db.getAll(
-      ...newcomers.map((id) => db.collection('users').doc(id))
+    const profiles = ok(
+      await db.from('profiles').select('id, display_name').in('id', newcomers)
     )
-    const who = joinNames(
-      profiles.map((p) => (p.exists && p.data().displayName) || 'Someone')
-    )
+    const nameById = new Map(profiles.map((p) => [p.id, p.display_name]))
+    const who = joinNames(newcomers.map((uid) => nameById.get(uid) || 'Someone'))
 
     for (const uid of participants) {
       if (newcomers.includes(uid)) continue
-      const userDoc = settingsByUid.get(uid)
-      if (!userDoc) continue
-      const settings = userDoc.data()
+      const settings = settingsByUid.get(uid)
+      if (!settings) continue
       const tokens = settings.tokens || []
       if (tokens.length === 0) continue
-      if (!(settings.challengeIds || []).includes(challenge.id)) continue
+      if (!(settings.challenge_ids || []).includes(challenge.id)) continue
 
       const { invalid } = await sendPush(tokens, {
         title: `${challenge.title} 👋`,
@@ -185,9 +204,8 @@ async function sendJoinNotifications(db, challenges, settingsByUid, now) {
         tag: `joined-${challenge.id}`
       })
       if (invalid.length > 0) {
-        await userDoc.ref.update({
-          tokens: FieldValue.arrayRemove(...invalid)
-        })
+        settings.tokens = without(tokens, invalid)
+        await updateSettings(db, uid, { tokens: settings.tokens })
       }
       sent++
     }
@@ -198,59 +216,76 @@ async function sendJoinNotifications(db, challenges, settingsByUid, now) {
 async function main() {
   const raw = process.env.FIREBASE_ADMIN_SERVICE_ACCOUNT
   if (!raw) throw new Error('FIREBASE_ADMIN_SERVICE_ACCOUNT is not set')
+  const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set')
+  }
   initializeApp({ credential: cert(JSON.parse(raw)) })
 
-  const db = getFirestore()
+  const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  })
   const now = new Date()
 
-  const settingsSnap = await db
-    .collection('notificationSettings')
-    .where('remindersEnabled', '==', true)
-    .get()
-  const settingsByUid = new Map(settingsSnap.docs.map((d) => [d.id, d]))
+  const allSettings = ok(
+    await db
+      .from('notification_settings')
+      .select('*')
+      .eq('reminders_enabled', true)
+  )
+  const settingsByUid = new Map(allSettings.map((s) => [s.user_id, s]))
 
   // Load every challenge someone wants notifications for
   const challengeIds = new Set()
-  settingsSnap.docs.forEach((d) =>
-    (d.data().challengeIds || []).forEach((id) => challengeIds.add(id))
+  allSettings.forEach((s) =>
+    (s.challenge_ids || []).forEach((id) => challengeIds.add(id))
   )
   const challenges = new Map()
   if (challengeIds.size > 0) {
-    const snaps = await db.getAll(
-      ...[...challengeIds].map((id) => db.collection('challenges').doc(id))
+    const rows = ok(
+      await db
+        .from('challenges')
+        .select('id, title, start_date, end_date, participants')
+        .in('id', [...challengeIds])
     )
-    snaps.forEach((s) => {
-      if (s.exists) challenges.set(s.id, { id: s.id, ...s.data() })
-    })
+    rows.forEach((row) =>
+      challenges.set(row.id, {
+        id: row.id,
+        title: row.title,
+        startDate: Number(row.start_date),
+        endDate: Number(row.end_date),
+        participants: row.participants || []
+      })
+    )
   }
 
   // Drop subscriptions to deleted/finished challenges or ones the user left
   const nowMs = now.getTime()
-  for (const userDoc of settingsSnap.docs) {
-    const ids = userDoc.data().challengeIds || []
+  for (const settings of allSettings) {
+    const ids = settings.challenge_ids || []
     const stale = ids.filter((id) => {
       const c = challenges.get(id)
-      return (
-        !c || isOver(c, nowMs) || !(c.participants || []).includes(userDoc.id)
-      )
+      return !c || isOver(c, nowMs) || !c.participants.includes(settings.user_id)
     })
     if (stale.length > 0) {
-      await userDoc.ref.update({
-        challengeIds: FieldValue.arrayRemove(...stale),
-        remindersEnabled: stale.length < ids.length
+      settings.challenge_ids = without(ids, stale)
+      settings.reminders_enabled = settings.challenge_ids.length > 0
+      await updateSettings(db, settings.user_id, {
+        challenge_ids: settings.challenge_ids,
+        reminders_enabled: settings.reminders_enabled
       })
     }
   }
 
   const results = await Promise.allSettled(
-    settingsSnap.docs.map((d) => sendDailyReminder(db, d, challenges, now))
+    allSettings.map((s) => sendDailyReminder(db, s, challenges, now))
   )
   const summary = {}
   results.forEach((r, i) => {
     const key = r.status === 'fulfilled' ? r.value : 'error'
     summary[key] = (summary[key] || 0) + 1
     if (r.status === 'rejected') {
-      console.error(`Reminder failed for ${settingsSnap.docs[i].id}:`, r.reason)
+      console.error(`Reminder failed for ${allSettings[i].user_id}:`, r.reason)
     }
   })
 
@@ -262,7 +297,7 @@ async function main() {
   )
 
   console.log(
-    JSON.stringify({ users: settingsSnap.size, reminders: summary, joinSent })
+    JSON.stringify({ users: allSettings.length, reminders: summary, joinSent })
   )
 }
 

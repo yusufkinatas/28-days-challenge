@@ -12,7 +12,7 @@ import {
   getChallengeCompletions,
   getUserProfiles,
   toggleCompletion
-} from '../../firebase/services'
+} from '../../supabase/services'
 import { CompletionRecord, FirebaseChallenge, UserProfile } from '../../types'
 
 interface ChallengeContextType {

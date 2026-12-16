@@ -21,7 +21,7 @@ import { useEffect } from 'react'
 import { ThemeProvider } from './context/ThemeContext'
 import { ThemeToggle } from './components/ui/ThemeToggle'
 import { AppActivityTracker } from './components/AppActivityTracker'
-import { removeDeviceToken } from './firebase/reminders'
+import { removeDeviceToken } from './supabase/reminders'
 import { iconButtonClass } from './components/ui/iconButton'
 
 // Layout with navigation

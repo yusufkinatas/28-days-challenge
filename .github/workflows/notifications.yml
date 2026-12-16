@@ -27,3 +27,5 @@ jobs:
         working-directory: scripts/notifications
         env:
           FIREBASE_ADMIN_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DAYS_CHALLENGE_96F21 }}
+          SUPABASE_URL: https://slwpdxqfyphjazrgncrp.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

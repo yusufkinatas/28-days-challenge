@@ -10,7 +10,7 @@ import {
   isIos,
   isPushSupported,
   isStandalone
-} from '../../firebase/reminders'
+} from '../../supabase/reminders'
 import { iconButtonClass } from '../ui/iconButton'
 
 interface ReminderToggleProps {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
+import { EmailConfirmationRequired, useAuth } from '../../context/AuthContext'
 
 export function RegisterForm() {
   const [email, setEmail] = useState('')
@@ -49,7 +49,11 @@ export function RegisterForm() {
 
       navigate('/')
     } catch (err) {
-      setError('Failed to create an account')
+      setError(
+        err instanceof EmailConfirmationRequired
+          ? err.message
+          : 'Failed to create an account'
+      )
       console.error(err)
     } finally {
       setIsLoading(false)

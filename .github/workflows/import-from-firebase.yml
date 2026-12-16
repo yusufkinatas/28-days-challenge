@@ -1,0 +1,36 @@
+# One-time copy of accounts and data from Firebase into Supabase.
+# Run it by hand: Actions -> Import from Firebase -> Run workflow.
+# Safe to run again: accounts are matched by email and rows are upserted.
+name: Import from Firebase
+'on':
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only count what would be copied, change nothing
+        type: boolean
+        default: true
+
+concurrency:
+  group: import-from-firebase
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: scripts/notifications/package-lock.json
+      - run: npm ci
+        working-directory: scripts/notifications
+      - run: node import-from-firebase.js
+        working-directory: scripts/notifications
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          FIREBASE_ADMIN_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DAYS_CHALLENGE_96F21 }}
+          SUPABASE_URL: https://slwpdxqfyphjazrgncrp.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

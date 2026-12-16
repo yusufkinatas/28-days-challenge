@@ -1,9 +1,7 @@
 import { initializeApp } from 'firebase/app'
-import { getAuth, GoogleAuthProvider } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
 
-// Your web app's Firebase configuration
-// Replace these values with your actual Firebase project configuration
+// Firebase is only used for push notifications (Cloud Messaging) and hosting.
+// Accounts and data live in Supabase: see src/supabase/config.ts.
 const firebaseConfig = {
   apiKey: 'AIzaSyCKqz2Xd5DhFulxl1_IRMSPaPQA1VcnGXk',
   authDomain: 'days-challenge-96f21.firebaseapp.com',
@@ -14,16 +12,6 @@ const firebaseConfig = {
   measurementId: 'G-VE2VW0KH2K'
 }
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig)
-
-// Initialize Firebase Authentication and get a reference to the service
-export const auth = getAuth(app)
-
-// Create a Google auth provider
-export const googleProvider = new GoogleAuthProvider()
-
-// Initialize Cloud Firestore and get a reference to the service
-export const db = getFirestore(app)
 
 export default app
